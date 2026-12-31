@@ -1,0 +1,14 @@
+{
+  "id": "com.codex.cleardockreflection",
+  "name": "Clear Dock Reflection",
+  "version": "0.1.0",
+  "author": "ChatGPT",
+  "section": "Dock",
+  "description": "Adds a mirrored reflection beneath Dock icons while keeping the Dock background transparent.",
+  "prefs": [
+    {"key":"enabled","title":"Enable reflections","kind":"switch","default":true},
+    {"key":"opacity","title":"Reflection opacity","kind":"slider","min":10,"max":70,"step":5,"default":38},
+    {"key":"scale","title":"Reflection height (%)","kind":"slider","min":25,"max":100,"step":5,"default":70},
+    {"key":"gap","title":"Gap below icon (points)","kind":"slider","min":0,"max":12,"step":1,"default":2}
+  ]
+}
