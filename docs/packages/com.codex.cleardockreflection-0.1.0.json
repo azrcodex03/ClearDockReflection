@@ -1,0 +1,44 @@
+{
+ "id": "com.codex.cleardockreflection",
+ "name": "Clear Dock Reflection",
+ "version": "0.1.0",
+ "author": "ChatGPT",
+ "description": "Adds a mirrored reflection beneath Dock icons while keeping the Dock background transparent.",
+ "section": "Dock",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "Enable reflections",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "opacity",
+   "title": "Reflection opacity",
+   "kind": "slider",
+   "min": 10,
+   "max": 70,
+   "step": 5,
+   "default": 38
+  },
+  {
+   "key": "scale",
+   "title": "Reflection height (%)",
+   "kind": "slider",
+   "min": 25,
+   "max": 100,
+   "step": 5,
+   "default": 70
+  },
+  {
+   "key": "gap",
+   "title": "Gap below icon (points)",
+   "kind": "slider",
+   "min": 0,
+   "max": 12,
+   "step": 1,
+   "default": 2
+  }
+ ],
+ "script": "// Clear Dock Reflection — experimental Jinsb source tweak.\n// Uses the icon's own UIImage, flips it vertically, and places a passive copy below it.\nconst TAG = 0x43445231; // \"CDR1\"\nlet active = true;\n\nfunction removeReflections(root) {\n  if (!root || !root.subviews) return;\n  for (const v of root.subviews()) {\n    try {\n      if (v.tag && v.tag() === TAG) v.removeFromSuperview();\n    } catch (_) {}\n  }\n}\n\nfunction refresh() {\n  const enabled = active && !!pref(\"enabled\");\n  const opacity = Math.max(0.1, Math.min(0.7, Number(pref(\"opacity\") || 38) / 100));\n  const scale = Math.max(0.25, Math.min(1, Number(pref(\"scale\") || 70) / 100));\n  const gap = Math.max(0, Number(pref(\"gap\") || 2));\n\n  for (const list of views(\"SBFloatingDockIconListView\")) {\n    removeReflections(list);\n    if (!enabled) continue;\n\n    // First prototype: only direct UIImageView children are considered.\n    for (const icon of list.subviews()) {\n      try {\n        if (String(icon.class()) !== \"UIImageView\") continue;\n        const image = icon.image();\n        if (!image) continue;\n\n        const f = icon.frame();\n        const h = f[3] * scale;\n        const reflection = cls(\"UIImageView\").alloc().initWithImage_(image);\n        reflection.setTag_(TAG);\n        reflection.setUserInteractionEnabled_(false);\n        reflection.setContentMode_(icon.contentMode());\n        reflection.setClipsToBounds_(true);\n        reflection.setFrame_([f[0], f[1] + f[3] + gap, f[2], h]);\n        reflection.setTransform_([1, 0, 0, -1, 0, 0]);\n        reflection.setAlpha_(opacity);\n        reflection.layer().setAllowsHitTesting_(false);\n        list.addSubview_(reflection);\n      } catch (e) {\n        log(\"Clear Dock Reflection: skipped icon\", String(e));\n      }\n    }\n  }\n}\n\nfunction apply() { refresh(); }\napply();\nonPrefs(apply);\nonSwitch(state => {\n  active = state;\n  apply();\n});\nevery(3, apply); // rebuild after Dock layout/rotation changes\n"
+}
