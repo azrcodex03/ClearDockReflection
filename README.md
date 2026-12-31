@@ -28,3 +28,18 @@ Use the `tools/make_source.py` script from the [Jinsb repository](https://github
 ## Compatibility
 
 No compatibility claim is made for iPadOS 27.2 or any other specific build until tested on-device. Private UIKit/SpringBoard view hierarchies can change between releases.
+
+## Add this source to Jinsb
+
+The generated Jinsb source is in `docs/`. To publish it with GitHub Pages:
+
+1. Open **Settings → Pages** in this repository.
+2. Under **Build and deployment**, choose **Deploy from a branch**.
+3. Select branch **main** and folder **/docs**, then save.
+4. After GitHub Pages finishes publishing, add this source URL in Jinsb:
+
+`https://azrcodex03.github.io/ClearDockReflection/`
+
+The source index is `docs/repo.json`; Jinsb resolves the package JSON beneath `docs/packages/`.
+
+**Experimental:** this tweak is a prototype and has not been validated on a physical iPad running iPadOS 27.2. It may not detect every Dock icon view or render correctly. Back up your device and be prepared to disable/remove the tweak if SpringBoard becomes unstable.
