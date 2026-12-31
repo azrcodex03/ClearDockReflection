@@ -1,0 +1,16 @@
+{
+ "name": "Clear Dock Reflection",
+ "description": "Experimental mirrored icon reflections for Jinsb.",
+ "packages": [
+  {
+   "id": "com.codex.cleardockreflection",
+   "name": "Clear Dock Reflection",
+   "version": "0.1.0",
+   "author": "ChatGPT",
+   "description": "Adds a mirrored reflection beneath Dock icons while keeping the Dock background transparent.",
+   "section": "Dock",
+   "file": "packages/com.codex.cleardockreflection-0.1.0.json",
+   "sha256": "a9470bafcaeff6810be44c60f728642dd9fb146ae240d3538d61312ac2922a10"
+  }
+ ]
+}
