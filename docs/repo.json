@@ -5,12 +5,12 @@
   {
    "id": "com.codex.cleardockreflection",
    "name": "Clear Dock Reflection",
-   "version": "0.1.0",
+   "version": "0.1.1",
    "author": "ChatGPT",
    "description": "Adds a mirrored reflection beneath Dock icons while keeping the Dock background transparent.",
    "section": "Dock",
-   "file": "packages/com.codex.cleardockreflection-0.1.0.json",
-   "sha256": "a9470bafcaeff6810be44c60f728642dd9fb146ae240d3538d61312ac2922a10"
+   "file": "packages/com.codex.cleardockreflection-0.1.1.json",
+   "sha256": "1011ed530c27e33b2e89487e9f6e723dfa2d76c8eaec130c140159dbc8aa8554"
   }
  ]
 }
