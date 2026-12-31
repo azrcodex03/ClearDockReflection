@@ -1,83 +1,15 @@
-// Clear Dock Reflection — Jinsb prototype.
-// SpringBoard icons are SBIconView objects; their artwork is exposed by _iconImageView().
-const TAG = 0x43445231; // "CDR1"
-let active = true;
-let lastStats = "";
-
-function isDockIcon(icon) {
-  let parent = icon.superview();
-  for (let depth = 0; parent && depth < 10; depth++) {
-    try {
-      if (String(parent.class()) === "SBFloatingDockIconListView") return true;
-    } catch (_) {}
-    parent = parent.superview();
-  }
-  return false;
+{
+ "id": "com.codex.cleardockreflection",
+ "name": "Clear Dock Reflection",
+ "version": "0.1.1",
+ "author": "ChatGPT",
+ "description": "Adds a mirrored reflection beneath Dock icons while keeping the Dock background transparent.",
+ "section": "Dock",
+ "prefs": [
+  {"key":"enabled","title":"Enable reflections","kind":"switch","default":true},
+  {"key":"opacity","title":"Reflection opacity","kind":"slider","min":10,"max":70,"step":5,"default":38},
+  {"key":"scale","title":"Reflection height (%)","kind":"slider","min":25,"max":100,"step":5,"default":70},
+  {"key":"gap","title":"Gap below icon (points)","kind":"slider","min":0,"max":12,"step":1,"default":2}
+ ],
+ "script": "// Clear Dock Reflection — Jinsb prototype.\n// SpringBoard icons are SBIconView objects; their artwork is exposed by _iconImageView().\nconst TAG = 0x43445231; // \"CDR1\"\nlet active = true;\nlet lastStats = \"\";\n\nfunction isDockIcon(icon) {\n  let parent = icon.superview();\n  for (let depth = 0; parent && depth < 10; depth++) {\n    try {\n      if (String(parent.class()) === \"SBFloatingDockIconListView\") return true;\n    } catch (_) {}\n    parent = parent.superview();\n  }\n  return false;\n}\n\nfunction removeReflection(icon) {\n  try {\n    const old = icon.viewWithTag_(TAG);\n    if (old) old.removeFromSuperview();\n  } catch (_) {}\n}\n\nfunction refresh() {\n  const enabled = active && !!pref(\"enabled\");\n  const opacity = Math.max(0.1, Math.min(0.7, Number(pref(\"opacity\") || 38) / 100));\n  const scale = Math.max(0.25, Math.min(1, Number(pref(\"scale\") || 70) / 100));\n  const gap = Math.max(0, Number(pref(\"gap\") || 2));\n  let seen = 0, dock = 0, rendered = 0, errors = 0;\n\n  const icons = views(\"SBIconView\");\n  seen = icons.length;\n\n  for (const icon of icons) {\n    try {\n      if (!isDockIcon(icon)) {\n        removeReflection(icon);\n        continue;\n      }\n      dock++;\n      removeReflection(icon);\n      if (!enabled) continue;\n\n      const imageView = icon._iconImageView();\n      if (!imageView) continue;\n      const image = imageView.image();\n      if (!image) continue;\n\n      const f = imageView.frame();\n      const h = f[3] * scale;\n      const reflection = cls(\"UIImageView\").alloc().initWithImage_(image);\n      reflection.setTag_(TAG);\n      reflection.setUserInteractionEnabled_(false);\n      reflection.setContentMode_(imageView.contentMode());\n      reflection.setClipsToBounds_(true);\n      reflection.setFrame_([f[0], f[1] + f[3] + gap, f[2], h]);\n      reflection.setTransform_([1, 0, 0, -1, 0, 0]);\n      reflection.setAlpha_(opacity);\n      icon.setClipsToBounds_(false);\n      icon.addSubview_(reflection);\n      rendered++;\n    } catch (e) {\n      errors++;\n      log(\"Clear Dock Reflection: icon error\", String(e));\n    }\n  }\n\n  const stats = \"SBIconView=\" + seen + \", dock=\" + dock + \", reflections=\" + rendered + \", errors=\" + errors;\n  if (stats !== lastStats) {\n    log(\"Clear Dock Reflection: \" + stats);\n    lastStats = stats;\n  }\n}\n\nfunction apply() { refresh(); }\napply();\nonPrefs(apply);\nonSwitch(state => {\n  active = state;\n  apply();\n});\nevery(3, apply);\n"
 }
-
-function removeReflection(icon) {
-  try {
-    const old = icon.viewWithTag_(TAG);
-    if (old) old.removeFromSuperview();
-  } catch (_) {}
-}
-
-function refresh() {
-  const enabled = active && !!pref("enabled");
-  const opacity = Math.max(0.1, Math.min(0.7, Number(pref("opacity") || 38) / 100));
-  const scale = Math.max(0.25, Math.min(1, Number(pref("scale") || 70) / 100));
-  const gap = Math.max(0, Number(pref("gap") || 2));
-  let seen = 0, dock = 0, rendered = 0, errors = 0;
-
-  const icons = views("SBIconView");
-  seen = icons.length;
-
-  for (const icon of icons) {
-    try {
-      if (!isDockIcon(icon)) {
-        removeReflection(icon);
-        continue;
-      }
-      dock++;
-      removeReflection(icon);
-      if (!enabled) continue;
-
-      const imageView = icon._iconImageView();
-      if (!imageView) continue;
-      const image = imageView.image();
-      if (!image) continue;
-
-      const f = imageView.frame();
-      const h = f[3] * scale;
-      const reflection = cls("UIImageView").alloc().initWithImage_(image);
-      reflection.setTag_(TAG);
-      reflection.setUserInteractionEnabled_(false);
-      reflection.setContentMode_(imageView.contentMode());
-      reflection.setClipsToBounds_(true);
-      reflection.setFrame_([f[0], f[1] + f[3] + gap, f[2], h]);
-      reflection.setTransform_([1, 0, 0, -1, 0, 0]);
-      reflection.setAlpha_(opacity);
-      icon.setClipsToBounds_(false);
-      icon.addSubview_(reflection);
-      rendered++;
-    } catch (e) {
-      errors++;
-      log("Clear Dock Reflection: icon error", String(e));
-    }
-  }
-
-  const stats = "SBIconView=" + seen + ", dock=" + dock + ", reflections=" + rendered + ", errors=" + errors;
-  if (stats !== lastStats) {
-    log("Clear Dock Reflection: " + stats);
-    lastStats = stats;
-  }
-}
-
-function apply() { refresh(); }
-apply();
-onPrefs(apply);
-onSwitch(state => {
-  active = state;
-  apply();
-});
-every(3, apply);
